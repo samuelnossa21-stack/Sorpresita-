@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -306,7 +305,7 @@
         <!-- Progress Dots -->
         <div class="pt-4 border-t border-white/10 flex items-center justify-between">
           <div id="modal-dots" class="flex items-center gap-2"></div>
-          <span class="text-xs text-white/50">Usa   para navegar</span>
+          <span class="text-xs text-white/50">Usa ← → para navegar</span>
         </div>
       </div>
     </div>
@@ -319,16 +318,358 @@
   </div>
 
   <script>
-  const PHOTOS = [
-  {
-    id: 'foto-1',
-    chapter: 'Capítulo 01',
-    title: 'La primera mirada',
-    category: 'chispa',
-    categoryLabel: 'Mirada y Chispa',
-    src: 'foto1.jpg'
-    story: 'Aquí va la historia de esta primera foto...',
-    tags: ['Sonrisa', 'Inicio']
-  },
-  // ... repite para foto-2 hasta foto-5
-];
+    const PHOTOS = [
+      {
+        id: 'foto-1',
+        chapter: 'Capítulo 01',
+        title: 'La primera mirada',
+        category: 'chispa',
+        categoryLabel: 'Mirada y Chispa',
+        src: 'foto1.jpg',
+        story: 'La primera imagen con la que rompiste la pantalla y me dejaste ver quién estaba al otro lado. Ahí empezó todo.',
+        tags: ['Inicio', 'Confianza']
+      },
+      {
+        id: 'foto-2',
+        chapter: 'Capítulo 02',
+        title: 'Tu sonrisa espontánea',
+        category: 'cotidiana',
+        categoryLabel: 'Luz Cotidiana',
+        src: 'foto2.jpg',
+        story: 'Un instante sin poses forzadas que me mostró tu lado más auténtico, cercano y lleno de buena energía.',
+        tags: ['Espontánea', 'Alegría']
+      },
+      {
+        id: 'foto-3',
+        chapter: 'Capítulo 03',
+        title: 'Un pedacito de tu día',
+        category: 'cotidiana',
+        categoryLabel: 'Luz Cotidiana',
+        src: 'foto3.jpg',
+        story: 'Compartir lo cotidiano fue tu forma de invitarme a formar parte de tu rutina y de tus pequeños momentos.',
+        tags: ['Cotidiano', 'Cercanía']
+      },
+      {
+        id: 'foto-4',
+        chapter: 'Capítulo 04',
+        title: 'Chispa que atrapa',
+        category: 'chispa',
+        categoryLabel: 'Mirada y Chispa',
+        src: 'foto4.jpg',
+        story: 'Esa expresión que me hizo sonreír apenas llegó el mensaje y confirmar que quería conocer mucho más de ti.',
+        tags: ['Chispa', 'Complicidad']
+      },
+      {
+        id: 'foto-5',
+        chapter: 'Capítulo 05',
+        title: 'Calidez que se queda',
+        category: 'magia',
+        categoryLabel: 'Calidez y Magia',
+        src: 'foto5.jpg',
+        story: 'La quinta pieza de este comienzo: el recuerdo exacto de por qué este lugar se volvió mi favorito.',
+        tags: ['Magia', 'Recuerdo']
+      }
+    ];
+
+    const state = {
+      filter: 'all',
+      view: 'grid',
+      favorites: JSON.parse(localStorage.getItem('primeras5_favs') || '[]'),
+      notes: JSON.parse(localStorage.getItem('primeras5_notes') || '{}'),
+      letter: JSON.parse(localStorage.getItem('primeras5_letter') || 'null'),
+      modalIndex: 0
+    };
+
+    const container = document.getElementById('photos-container');
+    const statFavorites = document.getElementById('stat-favorites');
+    const statNotes = document.getElementById('stat-notes');
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2600);
+    }
+
+    function updateStats() {
+      statFavorites.textContent = state.favorites.length;
+      const countNotes = Object.values(state.notes).filter(v => v && v.trim() !== '').length;
+      statNotes.textContent = countNotes;
+    }
+
+    function toggleFavorite(id, btnEl) {
+      const idx = state.favorites.indexOf(id);
+      if (idx === -1) {
+        state.favorites.push(id);
+        showToast('Añadida a tus favoritas');
+      } else {
+        state.favorites.splice(idx, 1);
+      }
+      localStorage.setItem('primeras5_favs', JSON.stringify(state.favorites));
+      if (btnEl) {
+        btnEl.classList.remove('heart-pop');
+        void btnEl.offsetWidth;
+        btnEl.classList.add('heart-pop');
+      }
+      renderPhotos();
+      updateStats();
+    }
+
+    function saveNote(id) {
+      const input = document.getElementById(`note-input-${id}`);
+      if (!input) return;
+      state.notes[id] = input.value.trim();
+      localStorage.setItem('primeras5_notes', JSON.stringify(state.notes));
+      renderPhotos();
+      updateStats();
+      showToast('Recuerdo guardado');
+    }
+
+    function renderPhotos() {
+      const filtered = state.filter === 'all'
+        ? PHOTOS
+        : PHOTOS.filter(p => p.category === state.filter);
+
+      if (state.view === 'timeline') {
+        container.className = 'max-w-3xl mx-auto space-y-8 relative before:content-[""] before:absolute before:left-5 sm:before:left-6 before:top-4 before:bottom-4 before:w-px before:bg-[#E8DFD3]';
+      } else {
+        container.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8';
+      }
+
+      container.innerHTML = filtered.map((photo) => {
+        const realIndex = PHOTOS.findIndex(p => p.id === photo.id);
+        const isFav = state.favorites.includes(photo.id);
+        const userNote = state.notes[photo.id] || '';
+
+        if (state.view === 'timeline') {
+          return `
+            <article class="relative pl-14 sm:pl-16 fade-in-up">
+              <span class="absolute left-2.5 sm:left-3.5 top-6 w-5 h-5 rounded-full bg-[#9E2A2B] border-4 border-[#FAF6F0] shadow-sm"></span>
+              <div class="photo-frame bg-white rounded-3xl border border-[#E8DFD3] overflow-hidden shadow-sm">
+                <div class="grid grid-cols-1 sm:grid-cols-12">
+                  <div class="sm:col-span-5 relative group cursor-pointer bg-[#F3ECE2]" onclick="openModal(${realIndex})">
+                    <img src="${photo.src}" alt="${photo.title}" class="w-full h-64 sm:h-full object-cover" />
+                    <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/60 text-white text-[11px] font-medium backdrop-blur-sm">
+                      ${photo.chapter}
+                    </span>
+                  </div>
+                  <div class="sm:col-span-7 p-6 flex flex-col justify-between">
+                    <div>
+                      <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-[#9E2A2B]">${photo.categoryLabel}</span>
+                        <button onclick="toggleFavorite('${photo.id}', this)" aria-label="Favorita" class="p-2 rounded-full hover:bg-[#FAF6F0] transition-colors">
+                          <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'fill-[#9E2A2B] text-[#9E2A2B]' : 'text-[#6E5D55]'}"></i>
+                        </button>
+                      </div>
+                      <h3 class="font-serif-editorial text-2xl font-semibold text-[#2C221E] mb-2">${photo.title}</h3>
+                      <p class="text-sm text-[#6E5D55] leading-relaxed mb-4">${photo.story}</p>
+                    </div>
+                    <div class="space-y-3 pt-3 border-t border-[#E8DFD3]">
+                      <div class="flex gap-2">
+                        <input id="note-input-${photo.id}" type="text" value="${userNote.replace(/"/g, '&quot;')}" placeholder="Escribe un recuerdo de esta foto..." class="flex-1 px-3 py-1.5 rounded-xl bg-[#FAF6F0] border border-[#E8DFD3] text-xs focus:outline-none focus:border-[#9E2A2B]" />
+                        <button onclick="saveNote('${photo.id}')" class="px-3 py-1.5 rounded-xl bg-[#2C221E] hover:bg-[#9E2A2B] text-white text-xs font-medium transition-colors">Guardar</button>
+                      </div>
+                      <button onclick="openModal(${realIndex})" class="inline-flex items-center gap-1.5 text-xs font-medium text-[#9E2A2B] hover:underline">
+                        <span>Ver en pantalla completa</span>
+                        <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          `;
+        }
+
+        return `
+          <article class="photo-frame bg-white rounded-3xl border border-[#E8DFD3] overflow-hidden shadow-sm flex flex-col fade-in-up">
+            <div class="relative aspect-[4/5] bg-[#F3ECE2] overflow-hidden cursor-pointer group" onclick="openModal(${realIndex})">
+              <img src="${photo.src}" alt="${photo.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-80"></div>
+              <span class="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-black/55 text-white text-xs font-medium backdrop-blur-sm">
+                ${photo.chapter}
+              </span>
+              <button onclick="event.stopPropagation(); toggleFavorite('${photo.id}', this)" aria-label="Favorita" class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-white/90 hover:bg-white flex items-center justify-center shadow-sm transition-transform active:scale-90">
+                <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'fill-[#9E2A2B] text-[#9E2A2B]' : 'text-[#2C221E]'}"></i>
+              </button>
+              <span class="absolute bottom-3.5 left-3.5 px-2.5 py-1 rounded-lg bg-white/90 text-[#2C221E] text-[11px] font-medium backdrop-blur-sm">
+                ${photo.categoryLabel}
+              </span>
+            </div>
+
+            <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
+              <div>
+                <h3 class="font-serif-editorial text-2xl font-semibold text-[#2C221E] mb-2">${photo.title}</h3>
+                <p class="text-sm text-[#6E5D55] leading-relaxed mb-4">${photo.story}</p>
+              </div>
+
+              <div class="space-y-3 pt-4 border-t border-[#E8DFD3]">
+                <div class="flex gap-2">
+                  <input id="note-input-${photo.id}" type="text" value="${userNote.replace(/"/g, '&quot;')}" placeholder="Añadir nota personal..." class="flex-1 px-3 py-1.5 rounded-xl bg-[#FAF6F0] border border-[#E8DFD3] text-xs focus:outline-none focus:border-[#9E2A2B]" />
+                  <button onclick="saveNote('${photo.id}')" class="px-3 py-1.5 rounded-xl bg-[#2C221E] hover:bg-[#9E2A2B] text-white text-xs font-medium transition-colors">Guardar</button>
+                </div>
+                <button onclick="openModal(${realIndex})" class="w-full py-2 rounded-xl bg-[#FAF6F0] hover:bg-[#E8DFD3]/70 text-[#2C221E] text-xs font-medium transition-colors inline-flex items-center justify-center gap-1.5">
+                  <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+                  <span>Abrir recuerdo</span>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // Modal / Story Mode
+    const modal = document.getElementById('story-modal');
+
+    function openModal(index) {
+      state.modalIndex = (index + PHOTOS.length) % PHOTOS.length;
+      const photo = PHOTOS[state.modalIndex];
+      document.getElementById('modal-img').src = photo.src;
+      document.getElementById('modal-img').alt = photo.title;
+      document.getElementById('modal-chapter').textContent = photo.chapter;
+      document.getElementById('modal-counter').textContent = `${state.modalIndex + 1} / ${PHOTOS.length}`;
+      document.getElementById('modal-title').textContent = photo.title;
+      document.getElementById('modal-story').textContent = photo.story;
+
+      document.getElementById('modal-tags').innerHTML = photo.tags
+        .map(t => `<span class="px-2.5 py-1 rounded-full bg-white/10 text-xs text-white/85">#${t}</span>`)
+        .join('');
+
+      const note = state.notes[photo.id];
+      const noteBox = document.getElementById('modal-user-note-box');
+      if (note && note.trim() !== '') {
+        document.getElementById('modal-user-note-text').textContent = note;
+        noteBox.classList.remove('hidden');
+      } else {
+        noteBox.classList.add('hidden');
+      }
+
+      document.getElementById('modal-dots').innerHTML = PHOTOS.map((_, i) => `
+        <button onclick="openModal(${i})" class="h-2 rounded-full transition-all ${i === state.modalIndex ? 'w-6 bg-[#C8965E]' : 'w-2 bg-white/30 hover:bg-white/60'}"></button>
+      `).join('');
+
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    document.getElementById('btn-start-story').addEventListener('click', () => openModal(0));
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    document.getElementById('modal-prev').addEventListener('click', () => openModal(state.modalIndex - 1));
+    document.getElementById('modal-next').addEventListener('click', () => openModal(state.modalIndex + 1));
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+
+    document.addEventListener('keydown', (e) => {
+      if (modal.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeModal();
+      if (e.key === 'ArrowLeft') openModal(state.modalIndex - 1);
+      if (e.key === 'ArrowRight') openModal(state.modalIndex + 1);
+    });
+
+    // Filters
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.filter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          b.className = 'filter-btn px-3.5 py-1.5 rounded-full text-sm font-medium bg-[#FAF6F0] text-[#6E5D55] hover:text-[#2C221E] transition-colors';
+        });
+        btn.className = 'filter-btn px-3.5 py-1.5 rounded-full text-sm font-medium bg-[#2C221E] text-white transition-colors';
+        renderPhotos();
+      });
+    });
+
+    // View Toggle
+    document.getElementById('view-grid').addEventListener('click', () => {
+      state.view = 'grid';
+      document.getElementById('view-grid').className = 'view-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-[#2C221E] shadow-sm transition-all';
+      document.getElementById('view-timeline').className = 'view-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#6E5D55] hover:text-[#2C221E] transition-all';
+      renderPhotos();
+    });
+
+    document.getElementById('view-timeline').addEventListener('click', () => {
+      state.view = 'timeline';
+      document.getElementById('view-timeline').className = 'view-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-[#2C221E] shadow-sm transition-all';
+      document.getElementById('view-grid').className = 'view-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#6E5D55] hover:text-[#2C221E] transition-all';
+      renderPhotos();
+    });
+
+    // Dedication Letter
+    const readMode = document.getElementById('letter-read-mode');
+    const editMode = document.getElementById('letter-edit-mode');
+    const greetingDisp = document.getElementById('letter-greeting-display');
+    const bodyDisp = document.getElementById('letter-body-display');
+    const sigDisp = document.getElementById('letter-signature-display');
+
+    if (state.letter) {
+      greetingDisp.textContent = state.letter.greeting;
+      bodyDisp.textContent = state.letter.body;
+      sigDisp.textContent = state.letter.signature;
+    }
+
+    document.getElementById('btn-toggle-edit-letter').addEventListener('click', () => {
+      document.getElementById('input-letter-greeting').value = greetingDisp.textContent;
+      document.getElementById('input-letter-body').value = bodyDisp.textContent;
+      document.getElementById('input-letter-signature').value = sigDisp.textContent;
+      readMode.classList.add('hidden');
+      editMode.classList.remove('hidden');
+    });
+
+    document.getElementById('btn-cancel-letter').addEventListener('click', () => {
+      editMode.classList.add('hidden');
+      readMode.classList.remove('hidden');
+    });
+
+    editMode.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const updated = {
+        greeting: document.getElementById('input-letter-greeting').value,
+        body: document.getElementById('input-letter-body').value,
+        signature: document.getElementById('input-letter-signature').value
+      };
+      state.letter = updated;
+      localStorage.setItem('primeras5_letter', JSON.stringify(updated));
+      greetingDisp.textContent = updated.greeting;
+      bodyDisp.textContent = updated.body;
+      sigDisp.textContent = updated.signature;
+      editMode.classList.add('hidden');
+      readMode.classList.remove('hidden');
+      showToast('Carta actualizada');
+    });
+
+    document.getElementById('btn-celebrate').addEventListener('click', () => {
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 90, spread: 70, origin: { y: 0.7 }, colors: ['#9E2A2B', '#C8965E', '#FAF6F0'] });
+      }
+      showToast('Por muchos más recuerdos juntos');
+    });
+
+    document.getElementById('btn-copy-letter').addEventListener('click', async () => {
+      const fullText = `${greetingDisp.textContent}\n\n${bodyDisp.textContent}\n\n${sigDisp.textContent}`;
+      try {
+        await navigator.clipboard.writeText(fullText);
+        showToast('Dedicatoria copiada al portapapeles');
+      } catch {
+        showToast('No se pudo copiar automáticamente');
+      }
+    });
+
+    // Init
+    renderPhotos();
+    updateStats();
+    lucide.createIcons();
+  </script>
+</body>
+</html>

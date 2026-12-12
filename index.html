@@ -1,17 +1,335 @@
-<script type="module">
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nuestras Primeras Cinco Fotos — El Comienzo de Todo</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-paper: #FAF6F0;
+      --bg-card: #FFFFFF;
+      --ink-main: #2C221E;
+      --ink-muted: #6E5D55;
+      --accent-crimson: #9E2A2B;
+      --accent-gold: #C8965E;
+      --border-warm: #E8DFD3;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-paper);
+      color: var(--ink-main);
+      overflow-x: hidden;
+    }
+    .font-serif-editorial {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+    .photo-frame {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+    .photo-frame:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px -15px rgba(44, 34, 30, 0.14);
+    }
+    .heart-pop {
+      animation: pop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    @keyframes pop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.32); }
+      100% { transform: scale(1); }
+    }
+    .fade-in-up {
+      animation: fadeInUp 0.5s ease-out forwards;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #FAF6F0; }
+    ::-webkit-scrollbar-thumb { background: #D8CBB8; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-[#9E2A2B]/15 selection:text-[#9E2A2B]">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-[#FAF6F0]/90 border-b border-[#E8DFD3]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <a href="#inicio" class="flex items-center gap-2.5 text-[#2C221E] font-medium shrink-0">
+        <span class="w-8 h-8 rounded-full bg-[#9E2A2B] text-white flex items-center justify-center shadow-sm">
+          <i data-lucide="heart" class="w-4 h-4 fill-current"></i>
+        </span>
+        <span class="font-serif-editorial text-xl font-semibold tracking-tight">Primeras Cinco</span>
+      </a>
+
+      <nav class="hidden sm:flex items-center gap-6 text-sm text-[#6E5D55]">
+        <a href="#galeria" class="hover:text-[#9E2A2B] transition-colors">Las Fotos</a>
+        <a href="#significado" class="hover:text-[#9E2A2B] transition-colors">Su Significado</a>
+        <a href="#dedicatoria" class="hover:text-[#9E2A2B] transition-colors">Dedicatoria</a>
+      </nav>
+
+      <button id="btn-start-story" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#2C221E] hover:bg-[#9E2A2B] text-white text-sm font-medium transition-colors shadow-sm shrink-0">
+        <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+        <span>Modo Historia</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="inicio" class="relative pt-12 pb-10 sm:pt-20 sm:pb-16 px-4 sm:px-6">
+    <div class="max-w-4xl mx-auto text-center">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#9E2A2B]/10 text-[#9E2A2B] text-xs font-semibold uppercase tracking-widest mb-6">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+        <span>El origen de lo nuestro</span>
+      </div>
+
+      <h1 class="font-serif-editorial text-4xl sm:text-6xl font-semibold text-[#2C221E] leading-[1.1] tracking-tight mb-6">
+        Todo comenzó con las <span class="italic text-[#9E2A2B]">primeras cinco fotos</span> que me enviaste
+      </h1>
+
+      <p class="text-base sm:text-lg text-[#6E5D55] max-w-2xl mx-auto leading-relaxed mb-8">
+        Antes de que supiéramos todo lo que íbamos a construir juntos, llegaron estas imágenes. No eran simples selfies: fueron tu forma de abrirme la puerta a tu mundo, mostrarme tu luz y regalarme el primer capítulo de nuestra historia.
+      </p>
+
+      <!-- Quick Stats / Summary Strip -->
+      <div class="inline-grid grid-cols-3 gap-4 sm:gap-8 px-6 py-4 rounded-2xl bg-white border border-[#E8DFD3] shadow-sm text-left sm:text-center">
+        <div>
+          <p class="text-xs uppercase tracking-wider text-[#6E5D55]">Recuerdos</p>
+          <p class="font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#2C221E]">5 Fotos</p>
+        </div>
+        <div class="border-l border-[#E8DFD3] pl-4 sm:pl-8">
+          <p class="text-xs uppercase tracking-wider text-[#6E5D55]">Favoritas</p>
+          <p id="stat-favorites" class="font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#9E2A2B]">0</p>
+        </div>
+        <div class="border-l border-[#E8DFD3] pl-4 sm:pl-8">
+          <p class="text-xs uppercase tracking-wider text-[#6E5D55]">Notas Tuyas</p>
+          <p id="stat-notes" class="font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#2C221E]">0</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Controls Bar -->
+  <section id="galeria" class="max-w-6xl mx-auto px-4 sm:px-6 mb-8">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-3 sm:p-4 rounded-2xl bg-white border border-[#E8DFD3] shadow-sm">
+      <!-- Category Filters -->
+      <div class="flex flex-wrap items-center gap-2" id="filter-buttons">
+        <button data-filter="all" class="filter-btn px-3.5 py-1.5 rounded-full text-sm font-medium bg-[#2C221E] text-white transition-colors">
+          Todas (5)
+        </button>
+        <button data-filter="chispa" class="filter-btn px-3.5 py-1.5 rounded-full text-sm font-medium bg-[#FAF6F0] text-[#6E5D55] hover:text-[#2C221E] transition-colors">
+          Mirada y Chispa
+        </button>
+        <button data-filter="cotidiana" class="filter-btn px-3.5 py-1.5 rounded-full text-sm font-medium bg-[#FAF6F0] text-[#6E5D55] hover:text-[#2C221E] transition-colors">
+          Luz Cotidiana
+        </button>
+        <button data-filter="magia" class="filter-btn px-3.5 py-1.5 rounded-full text-sm font-medium bg-[#FAF6F0] text-[#6E5D55] hover:text-[#2C221E] transition-colors">
+          Calidez y Magia
+        </button>
+      </div>
+
+      <!-- View Mode Toggle -->
+      <div class="flex items-center gap-1.5 bg-[#FAF6F0] p-1 rounded-xl self-start sm:self-auto">
+        <button id="view-grid" class="view-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-[#2C221E] shadow-sm transition-all">
+          <i data-lucide="layout-grid" class="w-3.5 h-3.5"></i>
+          <span>Galería</span>
+        </button>
+        <button id="view-timeline" class="view-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#6E5D55] hover:text-[#2C221E] transition-all">
+          <i data-lucide="git-commit-vertical" class="w-3.5 h-3.5"></i>
+          <span>Línea de Tiempo</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Photos Container -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
+    <div id="photos-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+      <!-- Rendered dynamically by JS -->
+    </div>
+  </main>
+
+  <!-- Meaning Pillars Section -->
+  <section id="significado" class="bg-white border-y border-[#E8DFD3] py-16 px-4 sm:px-6">
+    <div class="max-w-5xl mx-auto">
+      <div class="text-center mb-12">
+        <span class="text-xs font-semibold uppercase tracking-widest text-[#9E2A2B]">Por qué importan tanto</span>
+        <h2 class="font-serif-editorial text-3xl sm:text-5xl font-semibold text-[#2C221E] mt-2">
+          Más que imágenes, fueron tres promesas
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="p-6 rounded-2xl bg-[#FAF6F0] border border-[#E8DFD3] hover:border-[#C8965E] transition-colors">
+          <div class="w-10 h-10 rounded-xl bg-[#9E2A2B]/10 text-[#9E2A2B] flex items-center justify-center mb-4">
+            <i data-lucide="door-open" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-serif-editorial text-2xl font-semibold text-[#2C221E] mb-2">1. Rompieron la distancia</h3>
+          <p class="text-sm text-[#6E5D55] leading-relaxed">
+            Enviar las primeras fotos requiere confianza. Con cada una de ellas dejaste de ser solo mensajes en una pantalla para volverte presencia real en mi día.
+          </p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-[#FAF6F0] border border-[#E8DFD3] hover:border-[#C8965E] transition-colors">
+          <div class="w-10 h-10 rounded-xl bg-[#C8965E]/20 text-[#8C5E2A] flex items-center justify-center mb-4">
+            <i data-lucide="sun" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-serif-editorial text-2xl font-semibold text-[#2C221E] mb-2">2. Mostraron tu esencia</h3>
+          <p class="text-sm text-[#6E5D55] leading-relaxed">
+            Desde una sonrisa espontánea sosteniendo un postre hasta la calma de una vela encendida, me dejaste ver tu lado tierno, divertido y auténtico sin poses forzadas.
+          </p>
+        </div>
+
+        <div class="p-6 rounded-2xl bg-[#FAF6F0] border border-[#E8DFD3] hover:border-[#C8965E] transition-colors">
+          <div class="w-10 h-10 rounded-xl bg-[#2C221E]/10 text-[#2C221E] flex items-center justify-center mb-4">
+            <i data-lucide="infinity" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-serif-editorial text-2xl font-semibold text-[#2C221E] mb-2">3. Guardan nuestro inicio</h3>
+          <p class="text-sm text-[#6E5D55] leading-relaxed">
+            No importa cuántos meses o años pasen ni cuántas fotos nuevas nos tomemos: estas cinco siempre serán el recordatorio exacto de dónde empezó todo.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Dedication Letter -->
+  <section id="dedicatoria" class="py-16 px-4 sm:px-6">
+    <div class="max-w-3xl mx-auto">
+      <div class="relative p-6 sm:p-10 rounded-3xl bg-white border border-[#E8DFD3] shadow-md">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-[#E8DFD3]">
+          <div class="flex items-center gap-2.5">
+            <i data-lucide="feather" class="w-5 h-5 text-[#9E2A2B]"></i>
+            <h2 class="font-serif-editorial text-2xl sm:text-3xl font-semibold text-[#2C221E]">Carta para ti</h2>
+          </div>
+          <button id="btn-toggle-edit-letter" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#FAF6F0] hover:bg-[#E8DFD3]/60 text-[#2C221E] transition-colors">
+            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            <span>Personalizar carta</span>
+          </button>
+        </div>
+
+        <!-- Read Mode -->
+        <div id="letter-read-mode" class="space-y-4">
+          <p class="text-sm font-medium text-[#9E2A2B]" id="letter-greeting-display">Para la persona que iluminó mi historia desde el primer día:</p>
+          <p class="font-serif-editorial text-xl sm:text-2xl text-[#2C221E] leading-relaxed italic" id="letter-body-display">
+            "Todavía recuerdo la emoción de recibir estas primeras cinco fotos tuyas. En ese momento quizá no sabíamos todo lo que iba a pasar entre nosotros, pero hoy las miro y entiendo que ahí empezó mi lugar favorito. Gracias por confiar, por mostrarte tal como eres y por regalarme estos recuerdos que voy a cuidar siempre."
+          </p>
+          <p class="text-sm text-[#6E5D55] pt-2" id="letter-signature-display">Con todo mi cariño, siempre.</p>
+        </div>
+
+        <!-- Edit Mode -->
+        <form id="letter-edit-mode" class="hidden space-y-4">
+          <div>
+            <label class="block text-xs font-medium text-[#6E5D55] mb-1">Saludo o nombre</label>
+            <input id="input-letter-greeting" type="text" class="w-full px-3.5 py-2 rounded-xl border border-[#E8DFD3] bg-[#FAF6F0] text-sm focus:outline-none focus:border-[#9E2A2B]" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#6E5D55] mb-1">Tu mensaje</label>
+            <textarea id="input-letter-body" rows="4" class="w-full px-3.5 py-2 rounded-xl border border-[#E8DFD3] bg-[#FAF6F0] text-sm focus:outline-none focus:border-[#9E2A2B]"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-[#6E5D55] mb-1">Firma / Fecha</label>
+            <input id="input-letter-signature" type="text" class="w-full px-3.5 py-2 rounded-xl border border-[#E8DFD3] bg-[#FAF6F0] text-sm focus:outline-none focus:border-[#9E2A2B]" />
+          </div>
+          <div class="flex items-center gap-3 pt-2">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#9E2A2B] hover:bg-[#7E1F20] text-white text-sm font-medium transition-colors">
+              Guardar cambios
+            </button>
+            <button type="button" id="btn-cancel-letter" class="px-4 py-2 rounded-xl bg-[#FAF6F0] hover:bg-[#E8DFD3] text-[#2C221E] text-sm font-medium transition-colors">
+              Cancelar
+            </button>
+          </div>
+        </form>
+
+        <!-- Actions Footer -->
+        <div class="mt-8 pt-5 border-t border-[#E8DFD3] flex flex-wrap items-center justify-between gap-3">
+          <button id="btn-celebrate" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#9E2A2B] hover:bg-[#7E1F20] text-white text-sm font-medium transition-colors shadow-sm">
+            <i data-lucide="heart-handshake" class="w-4 h-4"></i>
+            <span>Celebrar nuestro comienzo</span>
+          </button>
+          <button id="btn-copy-letter" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#FAF6F0] hover:bg-[#E8DFD3]/70 text-[#2C221E] text-sm font-medium transition-colors">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            <span>Copiar dedicatoria</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-[#E8DFD3] py-8 px-4 text-center text-xs text-[#6E5D55]">
+    <p>Hecho para atesorar las primeras cinco fotos de nuestra relación.</p>
+  </footer>
+
+  <!-- Lightbox / Story Mode Modal -->
+  <div id="story-modal" class="fixed inset-0 z-50 hidden bg-[#1B1412]/95 backdrop-blur-sm flex items-center justify-center p-4">
+    <button id="modal-close" aria-label="Cerrar" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors">
+      <i data-lucide="x" class="w-5 h-5"></i>
+    </button>
+
+    <div class="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-center bg-[#241B18] border border-white/10 rounded-3xl overflow-hidden shadow-2xl p-4 sm:p-6">
+      <!-- Image Area -->
+      <div class="lg:col-span-7 relative flex items-center justify-center bg-black/40 rounded-2xl overflow-hidden max-h-[70vh]">
+        <img id="modal-img" src="" alt="" class="max-h-[68vh] w-auto max-w-full object-contain rounded-xl" />
+        <button id="modal-prev" aria-label="Anterior" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/50 hover:bg-[#9E2A2B] text-white flex items-center justify-center transition-colors">
+          <i data-lucide="chevron-left" class="w-5 h-5"></i>
+        </button>
+        <button id="modal-next" aria-label="Siguiente" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/50 hover:bg-[#9E2A2B] text-white flex items-center justify-center transition-colors">
+          <i data-lucide="chevron-right" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Story Text Area -->
+      <div class="lg:col-span-5 text-white flex flex-col justify-between space-y-5 p-2">
+        <div>
+          <div class="flex items-center justify-between text-xs uppercase tracking-widest text-[#C8965E] mb-2">
+            <span id="modal-chapter">Capítulo 01</span>
+            <span id="modal-counter">1 / 5</span>
+          </div>
+          <h3 id="modal-title" class="font-serif-editorial text-3xl sm:text-4xl font-semibold text-white mb-3"></h3>
+          <p id="modal-story" class="text-sm sm:text-base text-white/80 leading-relaxed mb-4"></p>
+          <div id="modal-tags" class="flex flex-wrap gap-2 mb-4"></div>
+
+          <div id="modal-user-note-box" class="hidden p-3.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white/90 italic">
+            <span class="block text-[11px] uppercase tracking-wider text-[#C8965E] not-italic mb-1">Tu recuerdo guardado:</span>
+            <span id="modal-user-note-text"></span>
+          </div>
+        </div>
+
+        <!-- Progress Dots -->
+        <div class="pt-4 border-t border-white/10 flex items-center justify-between">
+          <div id="modal-dots" class="flex items-center gap-2"></div>
+          <span class="text-xs text-white/50">Usa ← → para navegar</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-[#2C221E] text-white text-sm shadow-lg border border-white/10">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-[#C8965E]"></i>
+    <span id="toast-message"></span>
+  </div>
+
+  <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-    // PEGA AQUÍ TU CONFIGURACIÓN DE FIREBASE
-   const firebaseConfig = {
-    apiKey: "AIzaSyBAPqVSu_mSJu4OV-kPp7YKUOSDE5Jl9F4",
-    authDomain: "las-primera-5.firebaseapp.com",
-    projectId: "las-primera-5",
-    storageBucket: "las-primera-5.firebasestorage.app",
-    messagingSenderId: "469920512923",
-    appId: "1:469920512923:web:2f8da64060d4b7717eff3e",
-    measurementId: "G-4CZQ3SW88L"
-  };
+    const firebaseConfig = {
+      apiKey: "AIzaSyBAPqVSu_mSJu4OV-kPp7YKUOSDE5J19F4",
+      authDomain: "las-primera-5.firebaseapp.com",
+      projectId: "las-primera-5",
+      storageBucket: "las-primera-5.firebasestorage.app",
+      messagingSenderId: "469920512923",
+      appId: "1:469920512923:web:2f8da64060d4b7717eff3e",
+      measurementId: "G-4CZQ3SW88L"
+    };
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
